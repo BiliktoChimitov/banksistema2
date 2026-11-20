@@ -7,9 +7,6 @@ public abstract class BankAccount {
     private double balance;
 
     protected BankAccount(String number, String owner, double initialBalance) {
-        if (initialBalance < 0) {
-            throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
-        }
         this.number = number;
         this.owner = owner;
         this.balance = initialBalance;
