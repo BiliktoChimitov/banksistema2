@@ -30,5 +30,12 @@ public class Main {
         System.out.println("\nПеревод 200 от Биликто к Ивану:");
         bank.transfer("D1", "S1", 200);
         System.out.println("Биликто: " + debit.getBalance() + " | Иван: " + savings.getBalance());
+
+        // 3. Перевод
+        System.out.println("\nПеревод 200 от Билыкто к Ивану:");
+        TransferService transferService = new TransferService();
+        boolean ok = transferService.transfer(debit, savings, 200);
+        System.out.println("Результат: " + ok);
+        System.out.println("Билыкто: " + debit.getBalance() + " | Иван: " + savings.getBalance());
     }
 }
