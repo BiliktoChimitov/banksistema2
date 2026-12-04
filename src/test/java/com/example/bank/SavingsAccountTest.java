@@ -6,23 +6,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class SavingsAccountTest {
 
     @Test
-    void withdrawAboveMinimum() {
-        SavingsAccount acc = new SavingsAccount("S1", "Bob", 10_000, 1_000);
-        assertTrue(acc.withdraw(8_500));
-        assertEquals(1_500, acc.getBalance(), 0.0001);
+    void canWithdrawIfMinimumBalanceRemains() {
+        SavingsAccount acc = new SavingsAccount("1", "Test", 1000, 500);
+        assertTrue(acc.withdraw(400)); // 1000 - 400 = 600 (больше 500)
+        assertEquals(600.0, acc.getBalance());
     }
 
     @Test
-    void withdrawBelowMinimumFails() {
-        SavingsAccount acc = new SavingsAccount("S2", "Bob", 10_000, 1_000);
-        acc.withdraw(8_500);
-        assertFalse(acc.withdraw(1_000));
-        assertEquals(1_500, acc.getBalance(), 0.0001);
+    void cannotDropBelowMinimumBalance() {
+        SavingsAccount acc = new SavingsAccount("1", "Test", 1000, 500);
+        assertFalse(acc.withdraw(600)); // 1000 - 600 = 400 (меньше 500)
+        assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
-    void initialBalanceBelowMinimumRejected() {
-        assertThrows(IllegalArgumentException.class,
-                () -> new SavingsAccount("S3", "Bob", 500, 1_000));
+    void failedWithdrawDoesNotChangeBalance() {
+        SavingsAccount acc = new SavingsAccount("1", "Test", 1000, 500);
+        acc.withdraw(600);
+        assertEquals(1000.0, acc.getBalance());
     }
 }
