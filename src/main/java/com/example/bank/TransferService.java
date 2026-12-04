@@ -2,39 +2,44 @@ package com.example.bank;
 
 public class TransferService {
 
-    // Добавили поле для хранения политики комиссии
+    // 1. Зависимость для расчета комиссии (Этап 4)
     private final CommissionPolicy commissionPolicy;
 
-    // Конструктор, через который передается политика
-    public TransferService(CommissionPolicy commissionPolicy) {
+    // 2. Зависимость для отправки уведомлений (Этап 5)
+    private final NotificationService notificationService;
+
+    // Конструктор, принимающий обе зависимости
+    public TransferService(CommissionPolicy commissionPolicy, NotificationService notificationService) {
         this.commissionPolicy = commissionPolicy;
+        this.notificationService = notificationService;
     }
 
     public boolean transfer(BankAccount from, BankAccount to, double amount) {
-        // 1. Сумма перевода должна быть больше нуля
+        // Проверка на положительную сумму
         if (amount <= 0) {
             return false;
         }
 
-        // 2. Нельзя переводить на тот же самый счёт
+        // Проверка, что счета разные
         if (from == to) {
             return false;
         }
 
-        // Вычисляем комиссию
+        // Вычисляем комиссию и общую сумму к списанию
         double commission = commissionPolicy.calculate(amount);
-        // Общая сумма к списанию (сумма перевода + комиссия)
         double totalToWithdraw = amount + commission;
 
-        // 3-4. Пытаемся списать общую сумму.
-        // Если на счету не хватает денег даже с учетом комиссии, withdraw вернет false,
-        // и мы выйдем из метода, ничего не изменив.
+        // Пытаемся списать деньги. Если не хватает (с учетом комиссии) — выходим.
         if (!from.withdraw(totalToWithdraw)) {
             return false;
         }
 
-        // 6. Если списание прошло успешно, зачисляем получателю РОВНО amount (без комиссии)
+        // Зачисляем ровно сумму перевода (без комиссии) получателю
         to.deposit(amount);
+
+        // Отправляем уведомление только при УСПЕШНОМ переводе (Этап 5)
+        notificationService.notify("Transfer " + amount + " completed");
+
         return true;
     }
 }
