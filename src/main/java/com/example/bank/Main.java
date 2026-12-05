@@ -4,10 +4,10 @@ public class Main {
     public static void main(String[] args) {
         Bank bank = new Bank();
 
-        // 1. Создаем счета
-        DebitAccount debit = new DebitAccount("D1", "Биликто", 1000);
-        SavingsAccount savings = new SavingsAccount("S1", "Иван", 5000, 1000);
-        CreditAccount credit = new CreditAccount("C1", "Мария", 0, 5000);
+        // 1. Создаем счета (номера теперь ровно из 10 цифр)
+        DebitAccount debit = new DebitAccount(new AccountNumber("1234567890"), "Биликто", 1000);
+        SavingsAccount savings = new SavingsAccount(new AccountNumber("0987654321"), "Иван", 5000, 1000);
+        CreditAccount credit = new CreditAccount(new AccountNumber("1122334455"), "Мария", 0, 5000);
 
         bank.addAccount(debit);
         bank.addAccount(savings);
@@ -26,9 +26,8 @@ public class Main {
         credit.withdraw(4000);
         System.out.println("Баланс после снятия 4000: " + credit.getBalance());
 
-        // 3. Переводы (Этап 4 и 5)
+        // 3. Переводы
         System.out.println("\n--- ТЕСТ 1: Без комиссии (с уведомлением) ---");
-        // Передаем ДВЕ зависимости: политику комиссии и сервис уведомлений
         TransferService noCommService = new TransferService(
                 new NoCommission(),
                 new ConsoleNotificationService()
@@ -44,22 +43,8 @@ public class Main {
                 new ConsoleNotificationService()
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        // Пытаемся перевести 1000. Комиссия 1% = 10. Итого 1010.
         boolean ok2 = percentService.transfer(debit, savings, 1000);
         System.out.println("Перевод 1000 (с комиссией 10): " + ok2);
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-
-        System.out.println("\n--- ТЕСТ 3: Успешный перевод с комиссией ---");
-        // Пополняем счет Биликто с кредитного счета (без комиссии), чтобы хватило на перевод
-        noCommService.transfer(credit, debit, 1000);
-
-        System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        boolean ok3 = percentService.transfer(debit, savings, 1000);
-        System.out.println("Перевод 1000 (с комиссией 10): " + ok3);
-        System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        DebitAccount acc1 = new DebitAccount("1234567890", "Иван", 1000);
-        DebitAccount acc2 = new DebitAccount("1234567890", "Пётр", 5000);
-
-        System.out.println("Равны ли счета? " + acc1.equals(acc2));
     }
 }

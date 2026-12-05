@@ -8,10 +8,10 @@ class BankTest {
     @Test
     void addAccountAndFindIt() {
         Bank bank = new Bank();
-        BankAccount acc = new DebitAccount("D1", "Alice", 1000);
+        BankAccount acc = new DebitAccount(new AccountNumber("1111111111"), "Alice", 1000);
         bank.addAccount(acc);
 
-        BankAccount found = bank.getAccount("D1");
+        BankAccount found = bank.getAccount(new AccountNumber("1111111111"));
         assertNotNull(found);
         assertEquals("Alice", found.getOwner());
     }
@@ -19,12 +19,13 @@ class BankTest {
     @Test
     void transferBetweenAccounts() {
         Bank bank = new Bank();
-        BankAccount from = new DebitAccount("D1", "Alice", 1000);
-        BankAccount to = new DebitAccount("D2", "Bob", 500);
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Alice", 1000);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Bob", 500);
         bank.addAccount(from);
         bank.addAccount(to);
 
-        boolean result = bank.transfer("D1", "D2", 300);
+        // Внимание: метод transfer в Bank тоже принимает AccountNumber
+        boolean result = bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 300);
 
         assertTrue(result);
         assertEquals(700, from.getBalance(), 0.0001);
@@ -34,12 +35,12 @@ class BankTest {
     @Test
     void transferFailsIfNotEnoughMoney() {
         Bank bank = new Bank();
-        BankAccount from = new DebitAccount("D1", "Alice", 100);
-        BankAccount to = new DebitAccount("D2", "Bob", 500);
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Alice", 100);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Bob", 500);
         bank.addAccount(from);
         bank.addAccount(to);
 
-        boolean result = bank.transfer("D1", "D2", 500);
+        boolean result = bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 500);
 
         assertFalse(result);
         assertEquals(100, from.getBalance(), 0.0001);
@@ -49,10 +50,10 @@ class BankTest {
     @Test
     void transferFailsIfAccountNotFound() {
         Bank bank = new Bank();
-        BankAccount from = new DebitAccount("D1", "Alice", 1000);
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Alice", 1000);
         bank.addAccount(from);
 
-        boolean result = bank.transfer("D1", "UNKNOWN", 100);
+        boolean result = bank.transfer(new AccountNumber("1111111111"), new AccountNumber("9999999999"), 100);
 
         assertFalse(result);
         assertEquals(1000, from.getBalance(), 0.0001);

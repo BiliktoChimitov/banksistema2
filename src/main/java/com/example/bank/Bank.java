@@ -4,30 +4,24 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class Bank {
-
-    private final Map<String, BankAccount> accounts = new HashMap<>();
+    private final Map<AccountNumber, BankAccount> accounts = new HashMap<>();
 
     public void addAccount(BankAccount account) {
         accounts.put(account.getNumber(), account);
     }
 
-    public BankAccount getAccount(String number) {
+    public BankAccount getAccount(AccountNumber number) {
         return accounts.get(number);
     }
 
-    public boolean transfer(String fromNumber, String toNumber, double amount) {
-        BankAccount from = getAccount(fromNumber);
-        BankAccount to = getAccount(toNumber);
+    public boolean transfer(AccountNumber from, AccountNumber to, double amount) {
+        BankAccount fromAcc = getAccount(from);
+        BankAccount toAcc = getAccount(to);
 
-        if (from == null || to == null) {
-            return false;
-        }
+        if (fromAcc == null || toAcc == null) return false;
+        if (!fromAcc.withdraw(amount)) return false;
 
-        if (!from.withdraw(amount)) {
-            return false;
-        }
-
-        to.deposit(amount);
+        toAcc.deposit(amount);
         return true;
     }
 }

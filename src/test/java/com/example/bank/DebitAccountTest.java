@@ -7,55 +7,55 @@ class DebitAccountTest {
 
     @Test
     void initialBalanceIsSaved() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void depositIncreasesBalance() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         acc.deposit(500);
         assertEquals(1500.0, acc.getBalance());
     }
 
     @Test
     void zeroDepositDoesNotChangeBalance() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         acc.deposit(0);
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void negativeDepositDoesNotChangeBalance() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         acc.deposit(-100);
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void withdrawDecreasesBalance() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         assertTrue(acc.withdraw(400));
         assertEquals(600.0, acc.getBalance());
     }
 
     @Test
     void cannotWithdrawMoreThanBalance() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         assertFalse(acc.withdraw(1500));
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void zeroWithdrawIsForbidden() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         assertFalse(acc.withdraw(0));
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void negativeWithdrawIsForbidden() {
-        DebitAccount acc = new DebitAccount("1", "Test", 1000);
+        DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
         assertFalse(acc.withdraw(-100));
         assertEquals(1000.0, acc.getBalance());
     }
