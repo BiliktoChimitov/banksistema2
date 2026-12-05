@@ -4,7 +4,7 @@ public class Main {
     public static void main(String[] args) {
         Bank bank = new Bank();
 
-        // 1. Создаем счета (номера теперь ровно из 10 цифр)
+        // Создаем счета (номера теперь ровно из 10 цифр)
         DebitAccount debit = new DebitAccount(new AccountNumber("1234567890"), "Биликто", 1000);
         SavingsAccount savings = new SavingsAccount(new AccountNumber("0987654321"), "Иван", 5000, 1000);
         CreditAccount credit = new CreditAccount(new AccountNumber("1122334455"), "Мария", 0, 5000);
@@ -13,7 +13,7 @@ public class Main {
         bank.addAccount(savings);
         bank.addAccount(credit);
 
-        // 2. Операции по счетам
+        // Операции по счетам
         System.out.println("Дебетовый счет (Биликто):");
         debit.withdraw(500);
         System.out.println("Баланс после снятия 500: " + debit.getBalance());
@@ -26,7 +26,7 @@ public class Main {
         credit.withdraw(4000);
         System.out.println("Баланс после снятия 4000: " + credit.getBalance());
 
-        // 3. Переводы
+        // Переводы
         System.out.println("\n--- ТЕСТ 1: Без комиссии (с уведомлением) ---");
         TransferService noCommService = new TransferService(
                 new NoCommission(),
@@ -46,5 +46,22 @@ public class Main {
         boolean ok2 = percentService.transfer(debit, savings, 1000);
         System.out.println("Перевод 1000 (с комиссией 10): " + ok2);
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
+
+        // Этап 7: Проверка Transaction
+        Transaction tx1 = new Transaction(
+                TransactionType.DEPOSIT,
+                new AccountNumber("1234567890"),
+                5000,
+                TransactionStatus.SUCCESS
+        );
+        System.out.println(tx1);
+
+        Transaction tx2 = new Transaction(
+                TransactionType.WITHDRAWAL,
+                new AccountNumber("0987654321"),
+                200,
+                TransactionStatus.REJECTED
+        );
+        System.out.println(tx2);
     }
 }
