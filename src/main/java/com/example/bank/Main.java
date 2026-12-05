@@ -5,7 +5,7 @@ public class Main {
         Bank bank = new Bank();
 
         // 1. Создаем счета
-        DebitAccount debit = new DebitAccount("D1", "Билыкто", 1000);
+        DebitAccount debit = new DebitAccount("D1", "Биликто", 1000);
         SavingsAccount savings = new SavingsAccount("S1", "Иван", 5000, 1000);
         CreditAccount credit = new CreditAccount("C1", "Мария", 0, 5000);
 
