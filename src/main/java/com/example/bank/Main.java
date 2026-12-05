@@ -57,5 +57,9 @@ public class Main {
         boolean ok3 = percentService.transfer(debit, savings, 1000);
         System.out.println("Перевод 1000 (с комиссией 10): " + ok3);
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
+        DebitAccount acc1 = new DebitAccount("1234567890", "Иван", 1000);
+        DebitAccount acc2 = new DebitAccount("1234567890", "Пётр", 5000);
+
+        System.out.println("Равны ли счета? " + acc1.equals(acc2));
     }
 }
