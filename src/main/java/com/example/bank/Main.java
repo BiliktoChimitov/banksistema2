@@ -33,8 +33,12 @@ public class Main {
                 new ConsoleNotificationService()
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        noCommService.transfer(debit, savings, 200);
-        System.out.println("Перевод 200 выполнен");
+        try {
+            noCommService.transfer(debit, savings, 200);
+            System.out.println("Transfer completed");
+        } catch (InsufficientFundsException e) {
+            System.out.println("Transfer failed: " + e.getMessage());
+        }
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
 
         System.out.println("\n--- ТЕСТ 2: С комиссией 1% (с уведомлением) ---");
@@ -43,8 +47,12 @@ public class Main {
                 new ConsoleNotificationService()
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        percentService.transfer(debit, savings, 1000);
-        System.out.println("Перевод 1000 (с комиссией 10) выполнен");
+        try {
+            percentService.transfer(debit, savings, 1000);
+            System.out.println("Transfer completed");
+        } catch (InsufficientFundsException e) {
+            System.out.println("Transfer failed: " + e.getMessage());
+        }
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
 
         // Этап 7: Проверка Transaction
