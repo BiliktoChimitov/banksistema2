@@ -19,16 +19,16 @@ class DebitAccountTest {
     }
 
     @Test
-    void zeroDepositDoesNotChangeBalance() {
+    void zeroDepositThrowsException() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        acc.deposit(0);
+        assertThrows(IllegalArgumentException.class, () -> acc.deposit(0));
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
-    void negativeDepositDoesNotChangeBalance() {
+    void negativeDepositThrowsException() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        acc.deposit(-100);
+        assertThrows(IllegalArgumentException.class, () -> acc.deposit(-100));
         assertEquals(1000.0, acc.getBalance());
     }
 

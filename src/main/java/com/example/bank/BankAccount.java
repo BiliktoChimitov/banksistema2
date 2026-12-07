@@ -28,8 +28,12 @@ public abstract class BankAccount {
 
     public void deposit(double amount) {
         if (amount <= 0) {
-            return;
+            throw new IllegalArgumentException("Amount must be positive");
         }
+        increaseBalance(amount);
+    }
+
+    protected void increaseBalance(double amount) {
         balance = balance + amount;
     }
 
