@@ -57,6 +57,7 @@ public class Main {
 
         // Этап 7: Проверка Transaction
         Transaction tx1 = new Transaction(
+                1L,
                 TransactionType.DEPOSIT,
                 new AccountNumber("1234567890"),
                 5000,
@@ -65,6 +66,7 @@ public class Main {
         System.out.println(tx1);
 
         Transaction tx2 = new Transaction(
+                2L,
                 TransactionType.WITHDRAWAL,
                 new AccountNumber("0987654321"),
                 200,
