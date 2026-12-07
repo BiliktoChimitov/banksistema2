@@ -33,8 +33,8 @@ public class Main {
                 new ConsoleNotificationService()
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        boolean ok1 = noCommService.transfer(debit, savings, 200);
-        System.out.println("Перевод 200: " + ok1);
+        noCommService.transfer(debit, savings, 200);
+        System.out.println("Перевод 200 выполнен");
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
 
         System.out.println("\n--- ТЕСТ 2: С комиссией 1% (с уведомлением) ---");
@@ -43,8 +43,8 @@ public class Main {
                 new ConsoleNotificationService()
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
-        boolean ok2 = percentService.transfer(debit, savings, 1000);
-        System.out.println("Перевод 1000 (с комиссией 10): " + ok2);
+        percentService.transfer(debit, savings, 1000);
+        System.out.println("Перевод 1000 (с комиссией 10) выполнен");
         System.out.println("После перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
 
         // Этап 7: Проверка Transaction

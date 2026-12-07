@@ -17,7 +17,7 @@ class TransferServiceTest {
     void successfulTransferChangesBothBalances() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
-        assertTrue(transferService.transfer(from, to, 300));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 300));
         assertEquals(700.0, from.getBalance());
         assertEquals(800.0, to.getBalance());
     }
@@ -26,7 +26,7 @@ class TransferServiceTest {
     void failedTransferDoesNotChangeBalances() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
-        assertFalse(transferService.transfer(from, to, 300));
+        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(from, to, 300));
         assertEquals(100.0, from.getBalance());
         assertEquals(500.0, to.getBalance());
     }
@@ -35,20 +35,20 @@ class TransferServiceTest {
     void cannotTransferNegativeAmount() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
-        assertFalse(transferService.transfer(from, to, -100));
+        assertThrows(IllegalArgumentException.class, () -> transferService.transfer(from, to, -100));
     }
 
     @Test
     void cannotTransferZeroAmount() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
-        assertFalse(transferService.transfer(from, to, 0));
+        assertThrows(IllegalArgumentException.class, () -> transferService.transfer(from, to, 0));
     }
 
     @Test
     void cannotTransferMoneyToSelf() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
-        assertFalse(transferService.transfer(acc, acc, 100));
+        assertThrows(IllegalArgumentException.class, () -> transferService.transfer(acc, acc, 100));
     }
 
     @Test
@@ -57,7 +57,7 @@ class TransferServiceTest {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
-        assertTrue(transferService.transfer(from, to, 1000));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 1000));
         assertEquals(90.0, from.getBalance());
     }
 
@@ -67,7 +67,7 @@ class TransferServiceTest {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
-        assertTrue(transferService.transfer(from, to, 100));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 100));
         assertEquals(600.0, to.getBalance());
     }
 
@@ -77,7 +77,7 @@ class TransferServiceTest {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
-        assertFalse(transferService.transfer(from, to, 100));
+        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(from, to, 100));
         assertEquals(100.0, from.getBalance());
         assertEquals(500.0, to.getBalance());
     }
@@ -86,27 +86,27 @@ class TransferServiceTest {
     void debitToDebitTransfer() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 0);
-        assertTrue(transferService.transfer(from, to, 100));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 100));
     }
 
     @Test
     void debitToSavingsTransfer() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
         SavingsAccount to = new SavingsAccount(new AccountNumber("2222222222"), "Иван", 500, 100);
-        assertTrue(transferService.transfer(from, to, 200));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 200));
     }
 
     @Test
     void creditToDebitTransfer() {
         CreditAccount from = new CreditAccount(new AccountNumber("1111111111"), "Мария", 0, 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Биликто", 0);
-        assertTrue(transferService.transfer(from, to, 500));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 500));
     }
 
     @Test
     void savingsToDebitTransfer() {
         SavingsAccount from = new SavingsAccount(new AccountNumber("1111111111"), "Иван", 1000, 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Биликто", 0);
-        assertTrue(transferService.transfer(from, to, 500));
+        assertDoesNotThrow(() -> transferService.transfer(from, to, 500));
     }
 }
