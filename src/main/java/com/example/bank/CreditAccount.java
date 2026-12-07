@@ -16,15 +16,7 @@ public class CreditAccount extends BankAccount {
     }
 
     @Override
-    public boolean withdraw(double amount) {
-        if (amount <= 0) {
-            return false;
-        }
-        // Проверяем, что после снятия баланс не упадет ниже -creditLimit
-        if (getBalance() - amount < -creditLimit) {
-            return false;
-        }
-        setBalance(getBalance() - amount);
-        return true;
+    protected double getAvailableAmount() {
+        return getBalance() + creditLimit;
     }
 }

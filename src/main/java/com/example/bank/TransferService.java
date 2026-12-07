@@ -30,7 +30,10 @@ public class TransferService {
         double totalToWithdraw = amount + commission;
 
         // Пытаемся списать деньги. Если не хватает (с учетом комиссии) — выходим.
-        if (!from.withdraw(totalToWithdraw)) {
+        try {
+            from.withdraw(totalToWithdraw);
+        } catch (InsufficientFundsException e) {
+            // До этапа 11 transfer() сохраняет прежний контракт с boolean
             return false;
         }
 

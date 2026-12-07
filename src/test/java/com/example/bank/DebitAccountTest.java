@@ -35,28 +35,28 @@ class DebitAccountTest {
     @Test
     void withdrawDecreasesBalance() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        assertTrue(acc.withdraw(400));
+        assertDoesNotThrow(() -> acc.withdraw(400));
         assertEquals(600.0, acc.getBalance());
     }
 
     @Test
     void cannotWithdrawMoreThanBalance() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        assertFalse(acc.withdraw(1500));
+        assertThrows(InsufficientFundsException.class, () -> acc.withdraw(1500));
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void zeroWithdrawIsForbidden() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        assertFalse(acc.withdraw(0));
+        assertThrows(IllegalArgumentException.class, () -> acc.withdraw(0));
         assertEquals(1000.0, acc.getBalance());
     }
 
     @Test
     void negativeWithdrawIsForbidden() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1234567890"), "Test", 1000);
-        assertFalse(acc.withdraw(-100));
+        assertThrows(IllegalArgumentException.class, () -> acc.withdraw(-100));
         assertEquals(1000.0, acc.getBalance());
     }
 }

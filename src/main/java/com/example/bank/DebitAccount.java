@@ -8,16 +8,4 @@ public class DebitAccount extends BankAccount {
             throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
         }
     }
-
-    @Override
-    public boolean withdraw(double amount) {
-        if (amount <= 0) {
-            return false;
-        }
-        if (amount > getBalance()) {
-            return false;
-        }
-        setBalance(getBalance() - amount);
-        return true;
-    }
 }

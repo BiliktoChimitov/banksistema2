@@ -19,7 +19,11 @@ public class Bank {
         BankAccount toAcc = getAccount(to);
 
         if (fromAcc == null || toAcc == null) return false;
-        if (!fromAcc.withdraw(amount)) return false;
+        try {
+            fromAcc.withdraw(amount);
+        } catch (InsufficientFundsException e) {
+            return false;
+        }
 
         toAcc.deposit(amount);
         return true;
