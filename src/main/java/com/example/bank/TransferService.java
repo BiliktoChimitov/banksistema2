@@ -13,13 +13,20 @@ public class TransferService {
     // 3. Реестр заблокированных счетов (этап 2, 10 октября)
     private final BlockedAccountRegistry blockedAccounts;
 
+    // 4. Журнал транзакций (этап 3, 10 октября)
+    private final TransactionJournal journal;
+
+    private long nextTransactionId = 1;
+
     // Конструктор, принимающий все зависимости
     public TransferService(CommissionPolicy commissionPolicy,
                            NotificationService notificationService,
-                           BlockedAccountRegistry blockedAccounts) {
+                           BlockedAccountRegistry blockedAccounts,
+                           TransactionJournal journal) {
         this.commissionPolicy = commissionPolicy;
         this.notificationService = notificationService;
         this.blockedAccounts = blockedAccounts;
+        this.journal = journal;
     }
 
     public void transfer(BankAccount from, BankAccount to, double amount) {
@@ -53,6 +60,15 @@ public class TransferService {
 
         // Зачисляем ровно сумму перевода (без комиссии) получателю
         to.deposit(amount);
+
+        // После успешного перевода фиксируем его в журнале (этап 3, 10 октября)
+        journal.add(new Transaction(
+                nextTransactionId++,
+                TransactionType.TRANSFER,
+                from.getNumber(),
+                amount,
+                TransactionStatus.SUCCESS
+        ));
 
         // Отправляем уведомление только при УСПЕШНОМ переводе (этап 5)
         notificationService.notify("Transfer " + amount + " completed");

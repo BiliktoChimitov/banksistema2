@@ -29,10 +29,12 @@ public class Main {
         // Переводы
         System.out.println("\n--- ТЕСТ 1: Без комиссии (с уведомлением) ---");
         BlockedAccountRegistry blockedAccounts = new BlockedAccountRegistry();
+        TransactionJournal journal = new TransactionJournal();
         TransferService noCommService = new TransferService(
                 new NoCommission(),
                 new ConsoleNotificationService(),
-                blockedAccounts
+                blockedAccounts,
+                journal
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
         try {
@@ -47,7 +49,8 @@ public class Main {
         TransferService percentService = new TransferService(
                 new PercentCommission(1),
                 new ConsoleNotificationService(),
-                blockedAccounts
+                blockedAccounts,
+                journal
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
         try {

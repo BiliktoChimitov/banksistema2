@@ -8,11 +8,13 @@ class TransferServiceTest {
 
     private TransferService transferService;
     private BlockedAccountRegistry blockedAccounts;
+    private TransactionJournal journal;
 
     @BeforeEach
     void setUp() {
         blockedAccounts = new BlockedAccountRegistry();
-        transferService = new TransferService(new NoCommission(), new FakeNotificationService(), blockedAccounts);
+        journal = new TransactionJournal();
+        transferService = new TransferService(new NoCommission(), new FakeNotificationService(), blockedAccounts, journal);
     }
 
     @Test
@@ -22,6 +24,21 @@ class TransferServiceTest {
         assertDoesNotThrow(() -> transferService.transfer(from, to, 300));
         assertEquals(700.0, from.getBalance());
         assertEquals(800.0, to.getBalance());
+    }
+
+    @Test
+    void successfulTransferIsRecordedInJournal() {
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
+
+        transferService.transfer(from, to, 300);
+
+        assertEquals(1, journal.size());
+        Transaction recorded = journal.findAll().get(0);
+        assertEquals(TransactionType.TRANSFER, recorded.type());
+        assertEquals(from.getNumber(), recorded.account());
+        assertEquals(300.0, recorded.amount());
+        assertEquals(TransactionStatus.SUCCESS, recorded.status());
     }
 
     @Test
@@ -60,7 +77,7 @@ class TransferServiceTest {
 
     @Test
     void commissionIsWithdrawnFromSender() {
-        transferService = new TransferService(new PercentCommission(1), new FakeNotificationService(), blockedAccounts);
+        transferService = new TransferService(new PercentCommission(1), new FakeNotificationService(), blockedAccounts, journal);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -70,7 +87,7 @@ class TransferServiceTest {
 
     @Test
     void receiverGetsExactAmount() {
-        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts);
+        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts, journal);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -105,7 +122,7 @@ class TransferServiceTest {
 
     @Test
     void transferFailsIfNotEnoughMoneyWithCommission() {
-        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts);
+        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts, journal);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -158,7 +175,7 @@ class TransferServiceTest {
     @Test
     void blockedTransferDoesNotChangeBalancesOrSendNotification() {
         FakeNotificationService notifications = new FakeNotificationService();
-        TransferService service = new TransferService(new NoCommission(), notifications, blockedAccounts);
+        TransferService service = new TransferService(new NoCommission(), notifications, blockedAccounts, journal);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
         blockedAccounts.block(from.getNumber());
