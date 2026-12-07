@@ -17,4 +17,11 @@ public final class AccountUtils {
         // фактический список может быть List<SavingsAccount>, и DebitAccount
         // в него не поместится. Producer Extends: список только производит значения.
     }
+
+    public static void addDemoDebitAccounts(List<? super DebitAccount> target) {
+        target.add(new DebitAccount(new AccountNumber("9000000001"), "Чимитов Биликто Гармаевич", 1000));
+        target.add(new DebitAccount(new AccountNumber("9000000002"), "Чимитов Биликто Гармаевич", 2000));
+        // target.get(0) вернёт только Object: фактический список может быть List<Object>.
+        // Consumer Super: список принимает наши значения.
+    }
 }
