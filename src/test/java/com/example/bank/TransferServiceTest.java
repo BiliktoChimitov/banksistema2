@@ -24,11 +24,16 @@ class TransferServiceTest {
 
     @Test
     void failedTransferDoesNotChangeBalances() {
-        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 100);
-        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
-        assertThrows(InsufficientFundsException.class, () -> transferService.transfer(from, to, 300));
-        assertEquals(100.0, from.getBalance());
-        assertEquals(500.0, to.getBalance());
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 2000);
+
+        assertThrows(
+                InsufficientFundsException.class,
+                () -> transferService.transfer(from, to, 5000)
+        );
+
+        assertEquals(1000.0, from.getBalance());
+        assertEquals(2000.0, to.getBalance());
     }
 
     @Test
