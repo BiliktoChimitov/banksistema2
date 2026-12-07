@@ -24,4 +24,12 @@ public final class AccountUtils {
         // target.get(0) вернёт только Object: фактический список может быть List<Object>.
         // Consumer Super: список принимает наши значения.
     }
+
+    // <T> — параметр типа метода; source производит T (? extends T),
+    // target принимает T (? super T).
+    public static <T> void copy(List<? extends T> source, List<? super T> target) {
+        for (T value : source) {
+            target.add(value);
+        }
+    }
 }
