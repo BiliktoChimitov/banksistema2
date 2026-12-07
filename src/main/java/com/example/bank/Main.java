@@ -28,9 +28,11 @@ public class Main {
 
         // Переводы
         System.out.println("\n--- ТЕСТ 1: Без комиссии (с уведомлением) ---");
+        BlockedAccountRegistry blockedAccounts = new BlockedAccountRegistry();
         TransferService noCommService = new TransferService(
                 new NoCommission(),
-                new ConsoleNotificationService()
+                new ConsoleNotificationService(),
+                blockedAccounts
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
         try {
@@ -44,7 +46,8 @@ public class Main {
         System.out.println("\n--- ТЕСТ 2: С комиссией 1% (с уведомлением) ---");
         TransferService percentService = new TransferService(
                 new PercentCommission(1),
-                new ConsoleNotificationService()
+                new ConsoleNotificationService(),
+                blockedAccounts
         );
         System.out.println("До перевода: Биликто = " + debit.getBalance() + ", Иван = " + savings.getBalance());
         try {

@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.*;
 class TransferServiceTest {
 
     private TransferService transferService;
+    private BlockedAccountRegistry blockedAccounts;
 
     @BeforeEach
     void setUp() {
-        transferService = new TransferService(new NoCommission(), new FakeNotificationService());
+        blockedAccounts = new BlockedAccountRegistry();
+        transferService = new TransferService(new NoCommission(), new FakeNotificationService(), blockedAccounts);
     }
 
     @Test
@@ -58,7 +60,7 @@ class TransferServiceTest {
 
     @Test
     void commissionIsWithdrawnFromSender() {
-        transferService = new TransferService(new PercentCommission(1), new FakeNotificationService());
+        transferService = new TransferService(new PercentCommission(1), new FakeNotificationService(), blockedAccounts);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -68,7 +70,7 @@ class TransferServiceTest {
 
     @Test
     void receiverGetsExactAmount() {
-        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService());
+        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -103,7 +105,7 @@ class TransferServiceTest {
 
     @Test
     void transferFailsIfNotEnoughMoneyWithCommission() {
-        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService());
+        transferService = new TransferService(new PercentCommission(10), new FakeNotificationService(), blockedAccounts);
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
 
@@ -138,5 +140,33 @@ class TransferServiceTest {
         SavingsAccount from = new SavingsAccount(new AccountNumber("1111111111"), "Иван", 1000, 100);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "Биликто", 0);
         assertDoesNotThrow(() -> transferService.transfer(from, to, 500));
+    }
+
+    @Test
+    void transferFromBlockedAccountThrowsException() {
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
+        blockedAccounts.block(from.getNumber());
+
+        IllegalStateException ex = assertThrows(
+                IllegalStateException.class,
+                () -> transferService.transfer(from, to, 100)
+        );
+        assertEquals("Source account is blocked", ex.getMessage());
+    }
+
+    @Test
+    void blockedTransferDoesNotChangeBalancesOrSendNotification() {
+        FakeNotificationService notifications = new FakeNotificationService();
+        TransferService service = new TransferService(new NoCommission(), notifications, blockedAccounts);
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
+        blockedAccounts.block(from.getNumber());
+
+        assertThrows(IllegalStateException.class, () -> service.transfer(from, to, 100));
+
+        assertEquals(1000.0, from.getBalance());
+        assertEquals(500.0, to.getBalance());
+        assertEquals(0, notifications.getNotificationCount());
     }
 }

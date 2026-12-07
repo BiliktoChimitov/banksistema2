@@ -10,10 +10,16 @@ public class TransferService {
     // 2. Зависимость для отправки уведомлений (этап 5)
     private final NotificationService notificationService;
 
-    // Конструктор, принимающий обе зависимости
-    public TransferService(CommissionPolicy commissionPolicy, NotificationService notificationService) {
+    // 3. Реестр заблокированных счетов (этап 2, 10 октября)
+    private final BlockedAccountRegistry blockedAccounts;
+
+    // Конструктор, принимающий все зависимости
+    public TransferService(CommissionPolicy commissionPolicy,
+                           NotificationService notificationService,
+                           BlockedAccountRegistry blockedAccounts) {
         this.commissionPolicy = commissionPolicy;
         this.notificationService = notificationService;
+        this.blockedAccounts = blockedAccounts;
     }
 
     public void transfer(BankAccount from, BankAccount to, double amount) {
@@ -30,6 +36,11 @@ public class TransferService {
         // Проверка лимита перевода
         if (amount > TRANSFER_LIMIT) {
             throw new TransferLimitExceededException("Transfer limit exceeded");
+        }
+
+        // Проверка, что счет отправителя не заблокирован (этап 2, 10 октября)
+        if (blockedAccounts.isBlocked(from.getNumber())) {
+            throw new IllegalStateException("Source account is blocked");
         }
 
         // Вычисляем комиссию и общую сумму к списанию
