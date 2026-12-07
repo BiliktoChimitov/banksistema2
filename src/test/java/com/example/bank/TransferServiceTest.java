@@ -32,21 +32,21 @@ class TransferServiceTest {
     }
 
     @Test
-    void cannotTransferNegativeAmount() {
+    void negativeTransferThrowsException() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
         assertThrows(IllegalArgumentException.class, () -> transferService.transfer(from, to, -100));
     }
 
     @Test
-    void cannotTransferZeroAmount() {
+    void zeroTransferThrowsException() {
         DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 500);
         assertThrows(IllegalArgumentException.class, () -> transferService.transfer(from, to, 0));
     }
 
     @Test
-    void cannotTransferMoneyToSelf() {
+    void transferToSameAccountThrowsException() {
         DebitAccount acc = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
         assertThrows(IllegalArgumentException.class, () -> transferService.transfer(acc, acc, 100));
     }
@@ -69,6 +69,31 @@ class TransferServiceTest {
 
         assertDoesNotThrow(() -> transferService.transfer(from, to, 100));
         assertEquals(600.0, to.getBalance());
+    }
+
+    @Test
+    void transferWithoutEnoughMoneyThrowsException() {
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 1000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 2000);
+
+        InsufficientFundsException ex = assertThrows(
+                InsufficientFundsException.class,
+                () -> transferService.transfer(from, to, 5000)
+        );
+        assertEquals("Insufficient funds", ex.getMessage());
+    }
+
+    @Test
+    void transferOverLimitThrowsException() {
+        DebitAccount from = new DebitAccount(new AccountNumber("1111111111"), "A", 100_000);
+        DebitAccount to = new DebitAccount(new AccountNumber("2222222222"), "B", 0);
+
+        assertThrows(
+                TransferLimitExceededException.class,
+                () -> transferService.transfer(from, to, 50_001)
+        );
+        assertEquals(100_000.0, from.getBalance());
+        assertEquals(0.0, to.getBalance());
     }
 
     @Test
