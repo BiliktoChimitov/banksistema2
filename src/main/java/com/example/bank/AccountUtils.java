@@ -32,4 +32,18 @@ public final class AccountUtils {
             target.add(value);
         }
     }
+
+    public static <T extends BankAccount> T richest(List<T> accounts) {
+        if (accounts.isEmpty()) {
+            throw new IllegalArgumentException("Accounts must not be empty");
+        }
+        T richest = accounts.get(0);
+        for (T account : accounts) {
+            // При равных балансах остаётся первый найденный счёт
+            if (account.getBalance() > richest.getBalance()) {
+                richest = account;
+            }
+        }
+        return richest;
+    }
 }
