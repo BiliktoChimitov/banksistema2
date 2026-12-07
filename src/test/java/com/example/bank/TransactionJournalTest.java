@@ -2,6 +2,8 @@ package com.example.bank;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.ConcurrentModificationException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -62,5 +64,38 @@ class TransactionJournalTest {
         copy.clear();
 
         assertEquals(1, journal.size());
+    }
+
+    @Test
+    void removesOnlyRejectedTransactions() {
+        TransactionJournal journal = new TransactionJournal();
+        Transaction success = transaction(1L, TransactionStatus.SUCCESS);
+        Transaction rejected = transaction(2L, TransactionStatus.REJECTED);
+        Transaction anotherSuccess = transaction(3L, TransactionStatus.SUCCESS);
+        journal.add(success);
+        journal.add(rejected);
+        journal.add(anotherSuccess);
+
+        journal.removeRejected();
+
+        assertEquals(2, journal.size());
+        assertEquals(List.of(success, anotherSuccess), journal.findAll());
+    }
+
+    @Test
+    void removalWhileIteratingWithForEachFails() {
+        // Ошибочный вариант из задания: удаление через for-each
+        List<Transaction> list = new ArrayList<>();
+        list.add(transaction(1L, TransactionStatus.REJECTED));
+        list.add(transaction(2L, TransactionStatus.SUCCESS));
+        list.add(transaction(3L, TransactionStatus.SUCCESS));
+
+        assertThrows(ConcurrentModificationException.class, () -> {
+            for (Transaction tx : list) {
+                if (tx.status() == TransactionStatus.REJECTED) {
+                    list.remove(tx);
+                }
+            }
+        });
     }
 }

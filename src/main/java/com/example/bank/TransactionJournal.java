@@ -1,6 +1,7 @@
 package com.example.bank;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 public class TransactionJournal {
@@ -17,5 +18,17 @@ public class TransactionJournal {
 
     public int size() {
         return transactions.size();
+    }
+
+    // Вариант с for-each и transactions.remove(tx) бросил бы
+    // ConcurrentModificationException, поэтому удаляем через Iterator.
+    public void removeRejected() {
+        Iterator<Transaction> iterator = transactions.iterator();
+        while (iterator.hasNext()) {
+            Transaction tx = iterator.next();
+            if (tx.status() == TransactionStatus.REJECTED) {
+                iterator.remove();
+            }
+        }
     }
 }
