@@ -3,6 +3,8 @@ package com.example.bank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class InMemoryRepositoryTest {
@@ -62,5 +64,45 @@ class InMemoryRepositoryTest {
     @Test
     void saveNullIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> repository.save(null));
+    }
+
+    @Test
+    void deleteByIdRemovesExistingObject() {
+        AccountNumber id = new AccountNumber("0000000001");
+        repository.save(new DebitAccount(id, "Иван", 1000));
+
+        assertTrue(repository.deleteById(id));
+        assertFalse(repository.existsById(id));
+        assertEquals(0, repository.size());
+    }
+
+    @Test
+    void deleteByIdReturnsFalseForMissingId() {
+        assertFalse(repository.deleteById(new AccountNumber("0000000009")));
+    }
+
+    @Test
+    void findAllReturnsAllSavedValues() {
+        BankAccount first = new DebitAccount(new AccountNumber("0000000001"), "Иван", 1000);
+        BankAccount second = new DebitAccount(new AccountNumber("0000000002"), "Петр", 2000);
+        repository.save(first);
+        repository.save(second);
+
+        List<BankAccount> all = repository.findAll();
+
+        assertEquals(2, all.size());
+        assertTrue(all.contains(first));
+        assertTrue(all.contains(second));
+    }
+
+    @Test
+    void findAllReturnsCopyOfInternalCollection() {
+        BankAccount account = new DebitAccount(new AccountNumber("0000000001"), "Иван", 1000);
+        repository.save(account);
+
+        repository.findAll().clear();
+
+        assertEquals(1, repository.size());
+        assertTrue(repository.existsById(new AccountNumber("0000000001")));
     }
 }
