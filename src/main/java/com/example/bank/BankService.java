@@ -65,6 +65,32 @@ public class BankService {
                 account.getBalance());
     }
 
+    public List<BankAccount> richestFirst() {
+        return accounts.findAll().stream()
+                .sorted(Comparator.comparingDouble(BankAccount::getBalance).reversed())
+                .toList();
+    }
+
+    public List<BankAccount> sortedByNumber() {
+        return accounts.findAll().stream()
+                .sorted(Comparator.comparing((BankAccount a) -> a.getId().value()))
+                .toList();
+    }
+
+    public List<BankAccount> sortedByTypeThenBalance() {
+        return accounts.findAll().stream()
+                .sorted(Comparator.comparing((BankAccount a) -> a.getClass().getSimpleName())
+                        .thenComparingDouble(BankAccount::getBalance))
+                .toList();
+    }
+
+    public List<BankAccount> sortedByOwnerThenNumber() {
+        return accounts.findAll().stream()
+                .sorted(Comparator.comparing((BankAccount a) -> a.getOwner())
+                        .thenComparing(a -> a.getId().value()))
+                .toList();
+    }
+
     public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
         BankAccount from = accounts.findById(fromNumber);
         BankAccount to = accounts.findById(toNumber);

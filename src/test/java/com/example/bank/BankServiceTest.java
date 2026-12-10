@@ -281,4 +281,62 @@ class BankServiceTest {
     void getAccountSummariesIsEmptyForEmptyRepository() {
         assertTrue(bank.getAccountSummaries().isEmpty());
     }
+
+    @Test
+    void richestFirstSortsByBalanceDescending() {
+        BankAccount rich = open("1111111111", "A", 5000, false);
+        BankAccount middle = open("2222222222", "B", 3000, false);
+        BankAccount poor = open("3333333333", "C", 1000, false);
+
+        assertEquals(List.of(rich, middle, poor), bank.richestFirst());
+    }
+
+    @Test
+    void sortedByNumberUsesAccountNumber() {
+        open("3333333333", "C", 1000, false);
+        open("1111111111", "A", 5000, false);
+        open("2222222222", "B", 3000, false);
+
+        List<String> numbers = bank.sortedByNumber().stream()
+                .map(a -> a.getId().value())
+                .toList();
+
+        assertEquals(List.of("1111111111", "2222222222", "3333333333"), numbers);
+    }
+
+    @Test
+    void sortedByTypeThenBalanceKeepsTypeGroups() {
+        BankAccount credit = open("1111111111", "A", 1000, true);
+        BankAccount debitHigh = open("2222222222", "B", 2000, false);
+        BankAccount debitLow = open("3333333333", "C", 1000, false);
+
+        List<BankAccount> sorted = bank.sortedByTypeThenBalance();
+
+        assertEquals(List.of(credit, debitLow, debitHigh), sorted);
+    }
+
+    @Test
+    void sortedByOwnerThenNumberUsesBothKeys() {
+        BankAccount ivanSecond = open("2222222222", "Иван", 1000, false);
+        BankAccount ivanFirst = open("1111111111", "Иван", 1000, false);
+        BankAccount petr = open("0000000001", "Петр", 1000, false);
+
+        List<BankAccount> sorted = bank.sortedByOwnerThenNumber();
+
+        assertEquals(List.of(ivanFirst, ivanSecond, petr), sorted);
+    }
+
+    @Test
+    void streamSortingDoesNotChangeRepository() {
+        open("1111111111", "A", 5000, false);
+        open("2222222222", "B", 1000, false);
+        List<BankAccount> before = repository.findAll();
+
+        bank.richestFirst();
+        bank.sortedByNumber();
+        bank.sortedByTypeThenBalance();
+        bank.sortedByOwnerThenNumber();
+
+        assertEquals(before, repository.findAll());
+    }
 }
