@@ -115,6 +115,33 @@ class TransactionJournalTest {
     }
 
     @Test
+    void transactionIsVisibleInBothJournalAndIndex() {
+        TransactionJournal journal = new TransactionJournal();
+        AccountNumber number = new AccountNumber("1111111111");
+        Transaction tx = new Transaction(1L, TransactionType.TRANSFER, number, 100, TransactionStatus.SUCCESS);
+
+        journal.add(tx);
+
+        assertEquals(1, journal.size());
+        assertEquals(List.of(tx), journal.findAll());
+        assertEquals(List.of(tx), journal.findByAccount(number));
+    }
+
+    @Test
+    void removeRejectedAlsoUpdatesIndex() {
+        TransactionJournal journal = new TransactionJournal();
+        AccountNumber number = new AccountNumber("1111111111");
+        Transaction success = new Transaction(1L, TransactionType.TRANSFER, number, 100, TransactionStatus.SUCCESS);
+        Transaction rejected = new Transaction(2L, TransactionType.TRANSFER, number, 200, TransactionStatus.REJECTED);
+        journal.add(success);
+        journal.add(rejected);
+
+        journal.removeRejected();
+
+        assertEquals(List.of(success), journal.findByAccount(number));
+    }
+
+    @Test
     void removalWhileIteratingWithForEachFails() {
         // Ошибочный вариант из задания: удаление через for-each
         List<Transaction> list = new ArrayList<>();

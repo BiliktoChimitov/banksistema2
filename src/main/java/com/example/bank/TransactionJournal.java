@@ -7,9 +7,11 @@ import java.util.List;
 public class TransactionJournal {
 
     private final List<Transaction> transactions = new ArrayList<>();
+    private TransactionIndex index = new TransactionIndex();
 
     public void add(Transaction transaction) {
         transactions.add(transaction);
+        index.add(transaction);
     }
 
     public List<Transaction> findAll() {
@@ -21,24 +23,30 @@ public class TransactionJournal {
     }
 
     public List<Transaction> findByAccount(AccountNumber number) {
-        List<Transaction> result = new ArrayList<>();
-        for (Transaction tx : transactions) {
-            if (tx.account().equals(number)) {
-                result.add(tx);
-            }
-        }
-        return result;
+        return index.findByAccount(number);
     }
 
     // Вариант с for-each и transactions.remove(tx) бросил бы
     // ConcurrentModificationException, поэтому удаляем через Iterator.
     public void removeRejected() {
         Iterator<Transaction> iterator = transactions.iterator();
+        boolean removed = false;
         while (iterator.hasNext()) {
             Transaction tx = iterator.next();
             if (tx.status() == TransactionStatus.REJECTED) {
                 iterator.remove();
+                removed = true;
             }
+        }
+        if (removed) {
+            rebuildIndex();
+        }
+    }
+
+    private void rebuildIndex() {
+        index = new TransactionIndex();
+        for (Transaction tx : transactions) {
+            index.add(tx);
         }
     }
 }
