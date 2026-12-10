@@ -22,4 +22,18 @@ public class BankService {
     public boolean closeAccount(AccountNumber number) {
         return accounts.deleteById(number);
     }
+
+    public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
+        BankAccount from = accounts.findById(fromNumber);
+        BankAccount to = accounts.findById(toNumber);
+
+        if (from == null) {
+            throw new IllegalArgumentException("Account not found: " + fromNumber);
+        }
+        if (to == null) {
+            throw new IllegalArgumentException("Account not found: " + toNumber);
+        }
+
+        transferService.transfer(from, to, amount);
+    }
 }

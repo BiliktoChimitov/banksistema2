@@ -67,4 +67,64 @@ class BankServiceTest {
     void nullAccountIsRejected() {
         assertThrows(IllegalArgumentException.class, () -> bank.openAccount(null));
     }
+
+    @Test
+    void transferByNumbersChangesBothBalances() {
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
+        bank.openAccount(from);
+        bank.openAccount(to);
+
+        bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 300);
+
+        assertEquals(700.0, from.getBalance());
+        assertEquals(800.0, to.getBalance());
+    }
+
+    @Test
+    void transferFromMissingAccountThrowsException() {
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
+        bank.openAccount(to);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 100));
+        assertEquals(500.0, to.getBalance());
+    }
+
+    @Test
+    void transferToMissingAccountThrowsException() {
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
+        bank.openAccount(from);
+
+        assertThrows(IllegalArgumentException.class, () ->
+                bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 100));
+        assertEquals(1000.0, from.getBalance());
+    }
+
+    @Test
+    void transferFromBlockedAccountThrowsException() {
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
+        bank.openAccount(from);
+        bank.openAccount(to);
+        blockedAccounts.block(from.getNumber());
+
+        assertThrows(IllegalStateException.class, () ->
+                bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 100));
+        assertEquals(1000.0, from.getBalance());
+        assertEquals(500.0, to.getBalance());
+    }
+
+    @Test
+    void transferWithoutEnoughMoneyThrowsException() {
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 100);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
+        bank.openAccount(from);
+        bank.openAccount(to);
+
+        assertThrows(InsufficientFundsException.class, () ->
+                bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 500));
+        assertEquals(100.0, from.getBalance());
+        assertEquals(500.0, to.getBalance());
+    }
 }
