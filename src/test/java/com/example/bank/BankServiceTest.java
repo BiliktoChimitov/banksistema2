@@ -3,6 +3,9 @@ package com.example.bank;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.Comparator;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class BankServiceTest {
@@ -126,5 +129,73 @@ class BankServiceTest {
                 bank.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 500));
         assertEquals(100.0, from.getBalance());
         assertEquals(500.0, to.getBalance());
+    }
+
+    private BankAccount open(String number, String owner, double balance, boolean credit) {
+        BankAccount account = credit
+                ? new CreditAccount(new AccountNumber(number), owner, 0, balance)
+                : new DebitAccount(new AccountNumber(number), owner, balance);
+        bank.openAccount(account);
+        return account;
+    }
+
+    @Test
+    void sortsByBalanceAscending() {
+        BankAccount rich = open("1111111111", "A", 5000, false);
+        BankAccount poor = open("2222222222", "B", 1000, false);
+
+        List<BankAccount> sorted = bank.sortedAccounts(
+                Comparator.comparingDouble(BankAccount::getBalance));
+
+        assertEquals(List.of(poor, rich), sorted);
+    }
+
+    @Test
+    void sortsByBalanceDescending() {
+        BankAccount rich = open("1111111111", "A", 5000, false);
+        BankAccount poor = open("2222222222", "B", 1000, false);
+
+        List<BankAccount> sorted = bank.sortedAccounts(
+                Comparator.comparingDouble(BankAccount::getBalance).reversed());
+
+        assertEquals(List.of(rich, poor), sorted);
+    }
+
+    @Test
+    void sortsByAccountNumber() {
+        BankAccount second = open("2222222222", "B", 1000, false);
+        BankAccount first = open("1111111111", "A", 5000, false);
+
+        List<BankAccount> sorted = bank.sortedAccounts(
+                Comparator.comparing((BankAccount a) -> a.getId().value()));
+
+        assertEquals(List.of(first, second), sorted);
+    }
+
+    @Test
+    void sortsByTypeThenBalance() {
+        BankAccount savings = open("4444444444", "D", 2000, false);
+        BankAccount debitHigh = open("2222222222", "B", 1000, false);
+        BankAccount debitLow = open("3333333333", "C", 500, false);
+        BankAccount credit = open("1111111111", "A", 1000, true);
+
+        List<BankAccount> sorted = bank.sortedAccounts(
+                Comparator.comparing((BankAccount a) -> a.getClass().getSimpleName())
+                        .thenComparingDouble(BankAccount::getBalance));
+
+        assertEquals(List.of(credit, debitLow, debitHigh, savings), sorted);
+    }
+
+    @Test
+    void sortingDoesNotChangeRepositoryOrder() {
+        BankAccount first = open("3333333333", "C", 3000, false);
+        BankAccount second = open("1111111111", "A", 1000, false);
+        BankAccount third = open("2222222222", "B", 2000, false);
+        List<BankAccount> before = repository.findAll();
+
+        bank.sortedAccounts(Comparator.comparingDouble(BankAccount::getBalance));
+
+        assertEquals(before, repository.findAll());
+        assertEquals(3, repository.size());
     }
 }

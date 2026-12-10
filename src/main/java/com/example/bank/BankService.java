@@ -1,5 +1,9 @@
 package com.example.bank;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+
 public class BankService {
 
     private final Repository<AccountNumber, BankAccount> accounts;
@@ -21,6 +25,12 @@ public class BankService {
 
     public boolean closeAccount(AccountNumber number) {
         return accounts.deleteById(number);
+    }
+
+    public List<BankAccount> sortedAccounts(Comparator<? super BankAccount> comparator) {
+        List<BankAccount> result = new ArrayList<>(accounts.findAll());
+        result.sort(comparator);
+        return result;
     }
 
     public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
