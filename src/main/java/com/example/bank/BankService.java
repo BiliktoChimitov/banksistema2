@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 public class BankService {
 
@@ -107,6 +108,12 @@ public class BankService {
     public boolean noCreditAccounts() {
         return accounts.findAll().stream()
                 .noneMatch(account -> account instanceof CreditAccount);
+    }
+
+    public Optional<BankAccount> findFirstRichAccount(double minBalance) {
+        return accounts.findAll().stream()
+                .filter(account -> account.getBalance() >= minBalance)
+                .findFirst();
     }
 
     public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {

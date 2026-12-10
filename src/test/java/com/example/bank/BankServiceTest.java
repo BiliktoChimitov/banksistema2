@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -393,5 +394,37 @@ class BankServiceTest {
 
         assertTrue(hasRich);
         assertEquals(1, calls[0]);
+    }
+
+    @Test
+    void findFirstRichAccountReturnsPresentOptional() {
+        open("1111111111", "A", 50_000, false);
+        BankAccount rich = open("2222222222", "B", 150_000, false);
+
+        Optional<BankAccount> found = bank.findFirstRichAccount(100_000);
+
+        assertTrue(found.isPresent());
+        assertSame(rich, found.get());
+    }
+
+    @Test
+    void findFirstRichAccountReturnsEmptyOptional() {
+        open("1111111111", "A", 50_000, false);
+
+        assertTrue(bank.findFirstRichAccount(100_000).isEmpty());
+    }
+
+    @Test
+    void findFirstRichAccountSupportsOrElseThrowAndMap() {
+        open("1111111111", "A", 150_000, false);
+
+        BankAccount account = bank.findFirstRichAccount(100_000)
+                .orElseThrow(() -> new IllegalStateException("No rich account"));
+        assertEquals(150_000.0, account.getBalance());
+
+        String label = bank.findFirstRichAccount(1_000_000)
+                .map(a -> a.getId().value())
+                .orElse("not found");
+        assertEquals("not found", label);
     }
 }
