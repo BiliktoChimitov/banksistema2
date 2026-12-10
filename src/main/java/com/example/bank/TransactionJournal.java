@@ -20,6 +20,16 @@ public class TransactionJournal {
         return transactions.size();
     }
 
+    public List<Transaction> findByAccount(AccountNumber number) {
+        List<Transaction> result = new ArrayList<>();
+        for (Transaction tx : transactions) {
+            if (tx.account().equals(number)) {
+                result.add(tx);
+            }
+        }
+        return result;
+    }
+
     // Вариант с for-each и transactions.remove(tx) бросил бы
     // ConcurrentModificationException, поэтому удаляем через Iterator.
     public void removeRejected() {
