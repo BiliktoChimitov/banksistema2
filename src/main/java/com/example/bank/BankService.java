@@ -52,6 +52,19 @@ public class BankService {
                 .toList();
     }
 
+    public List<AccountSummary> getAccountSummaries() {
+        return accounts.findAll().stream()
+                .map(this::toSummary)
+                .toList();
+    }
+
+    private AccountSummary toSummary(BankAccount account) {
+        return new AccountSummary(
+                account.getId(),
+                account.getClass().getSimpleName(),
+                account.getBalance());
+    }
+
     public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
         BankAccount from = accounts.findById(fromNumber);
         BankAccount to = accounts.findById(toNumber);

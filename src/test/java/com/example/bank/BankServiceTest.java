@@ -261,4 +261,24 @@ class BankServiceTest {
         assertTrue(bank.findDebitAccounts().isEmpty());
         assertTrue(bank.findAccountsByOwner("Иван").isEmpty());
     }
+
+    @Test
+    void getAccountSummariesConvertsTypeAndBalance() {
+        BankAccount debit = open("1111111111", "Иван", 1000, false);
+        BankAccount savings = new SavingsAccount(new AccountNumber("2222222222"), "Петр", 2000, 500);
+        bank.openAccount(savings);
+        List<BankAccount> before = repository.findAll();
+
+        List<AccountSummary> summaries = bank.getAccountSummaries();
+
+        assertEquals(2, summaries.size());
+        assertTrue(summaries.contains(new AccountSummary(debit.getId(), "DebitAccount", 1000)));
+        assertTrue(summaries.contains(new AccountSummary(savings.getId(), "SavingsAccount", 2000)));
+        assertEquals(before, repository.findAll());
+    }
+
+    @Test
+    void getAccountSummariesIsEmptyForEmptyRepository() {
+        assertTrue(bank.getAccountSummaries().isEmpty());
+    }
 }
