@@ -24,7 +24,7 @@ class BankServiceTest {
                 blockedAccounts,
                 new TransactionJournal()
         );
-        bank = new BankService(repository, transferService);
+        bank = new BankService(repository, transferService, blockedAccounts);
     }
 
     @Test
@@ -338,5 +338,60 @@ class BankServiceTest {
         bank.sortedByOwnerThenNumber();
 
         assertEquals(before, repository.findAll());
+    }
+
+    @Test
+    void hasBlockedAccountsIsFalseWhenNobodyIsBlocked() {
+        open("1111111111", "A", 1000, false);
+
+        assertFalse(bank.hasBlockedAccounts());
+    }
+
+    @Test
+    void hasBlockedAccountsIsTrueWhenAccountIsBlocked() {
+        BankAccount account = open("1111111111", "A", 1000, false);
+        blockedAccounts.block(account.getNumber());
+
+        assertTrue(bank.hasBlockedAccounts());
+    }
+
+    @Test
+    void allAccountsPositiveChecksEveryBalance() {
+        open("1111111111", "A", 1000, false);
+        open("2222222222", "B", 1, false);
+
+        assertTrue(bank.allAccountsPositive());
+
+        open("3333333333", "C", 0, true);
+        assertFalse(bank.allAccountsPositive());
+    }
+
+    @Test
+    void noCreditAccountsUsesNoneMatch() {
+        open("1111111111", "A", 1000, false);
+        bank.openAccount(new SavingsAccount(new AccountNumber("2222222222"), "B", 2000, 500));
+
+        assertTrue(bank.noCreditAccounts());
+
+        bank.openAccount(new CreditAccount(new AccountNumber("3333333333"), "C", 0, 5000));
+        assertFalse(bank.noCreditAccounts());
+    }
+
+    @Test
+    void anyMatchStopsAfterFirstMatch() {
+        List<BankAccount> accounts = List.of(
+                new DebitAccount(new AccountNumber("1111111111"), "A", 1000),
+                new DebitAccount(new AccountNumber("2222222222"), "B", 1000),
+                new DebitAccount(new AccountNumber("3333333333"), "C", 1000)
+        );
+        int[] calls = {0};
+
+        boolean hasRich = accounts.stream().anyMatch(account -> {
+            calls[0]++;
+            return account.getBalance() >= 1000;
+        });
+
+        assertTrue(hasRich);
+        assertEquals(1, calls[0]);
     }
 }
