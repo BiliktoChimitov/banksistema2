@@ -427,4 +427,45 @@ class BankServiceTest {
                 .orElse("not found");
         assertEquals("not found", label);
     }
+
+    @Test
+    void totalBalanceIsZeroForEmptyRepository() {
+        assertEquals(0.0, bank.totalBalance());
+    }
+
+    @Test
+    void totalBalanceSumsAllBalances() {
+        open("1111111111", "A", 1000, false);
+        open("2222222222", "B", 2000, false);
+        bank.openAccount(new SavingsAccount(new AccountNumber("3333333333"), "C", 3000, 500));
+
+        assertEquals(6000.0, bank.totalBalance());
+    }
+
+    @Test
+    void averageBalanceIsEmptyForEmptyRepository() {
+        assertTrue(bank.averageBalance().isEmpty());
+    }
+
+    @Test
+    void averageBalanceAveragesAllBalances() {
+        open("1111111111", "A", 1000, false);
+        open("2222222222", "B", 2000, false);
+
+        assertEquals(1500.0, bank.averageBalance().orElseThrow());
+    }
+
+    @Test
+    void richestAccountFindsMaximum() {
+        open("1111111111", "A", 1000, false);
+        BankAccount rich = open("2222222222", "B", 5000, false);
+        open("3333333333", "C", 3000, false);
+
+        assertEquals(rich, bank.richestAccount().orElseThrow());
+    }
+
+    @Test
+    void richestAccountIsEmptyForEmptyRepository() {
+        assertTrue(bank.richestAccount().isEmpty());
+    }
 }
