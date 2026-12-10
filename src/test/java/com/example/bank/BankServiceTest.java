@@ -198,4 +198,67 @@ class BankServiceTest {
         assertEquals(before, repository.findAll());
         assertEquals(3, repository.size());
     }
+
+    @Test
+    void findRichAccountsReturnsNoMatches() {
+        open("1111111111", "A", 500, false);
+
+        assertTrue(bank.findRichAccounts(1000).isEmpty());
+    }
+
+    @Test
+    void findRichAccountsReturnsOneMatch() {
+        open("1111111111", "A", 500, false);
+        BankAccount rich = open("2222222222", "B", 1500, false);
+
+        assertEquals(List.of(rich), bank.findRichAccounts(1000));
+    }
+
+    @Test
+    void findRichAccountsReturnsSeveralMatches() {
+        BankAccount first = open("1111111111", "A", 3000, false);
+        BankAccount second = open("2222222222", "B", 2000, false);
+        open("3333333333", "C", 500, false);
+
+        List<BankAccount> found = bank.findRichAccounts(1000);
+
+        assertEquals(2, found.size());
+        assertTrue(found.containsAll(List.of(first, second)));
+    }
+
+    @Test
+    void findRichAccountsDoesNotChangeRepository() {
+        open("1111111111", "A", 3000, false);
+        List<BankAccount> before = repository.findAll();
+
+        bank.findRichAccounts(0);
+
+        assertEquals(before, repository.findAll());
+        assertEquals(1, repository.size());
+    }
+
+    @Test
+    void findDebitAccountsReturnsOnlyDebitAccounts() {
+        BankAccount debit = open("1111111111", "A", 1000, false);
+        bank.openAccount(new SavingsAccount(new AccountNumber("2222222222"), "B", 2000, 500));
+        bank.openAccount(new CreditAccount(new AccountNumber("3333333333"), "C", 0, 5000));
+
+        assertEquals(List.of(debit), bank.findDebitAccounts());
+    }
+
+    @Test
+    void findAccountsByOwnerFiltersByOwner() {
+        BankAccount first = open("1111111111", "Иван", 1000, false);
+        open("2222222222", "Петр", 1000, false);
+
+        assertEquals(List.of(first), bank.findAccountsByOwner("Иван"));
+        assertTrue(bank.findAccountsByOwner("Нет такого").isEmpty());
+    }
+
+    @Test
+    void streamFiltersWorkOnEmptyRepository() {
+        assertTrue(bank.findRichAccounts(0).isEmpty());
+        assertTrue(bank.findDebitAccounts().isEmpty());
+        assertTrue(bank.findAccountsByOwner("Иван").isEmpty());
+    }
 }

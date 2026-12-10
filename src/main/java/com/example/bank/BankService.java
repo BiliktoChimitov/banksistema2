@@ -3,6 +3,7 @@ package com.example.bank;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 
 public class BankService {
 
@@ -31,6 +32,24 @@ public class BankService {
         List<BankAccount> result = new ArrayList<>(accounts.findAll());
         result.sort(comparator);
         return result;
+    }
+
+    public List<BankAccount> findRichAccounts(double minBalance) {
+        return accounts.findAll().stream()
+                .filter(account -> account.getBalance() >= minBalance)
+                .toList();
+    }
+
+    public List<BankAccount> findDebitAccounts() {
+        return accounts.findAll().stream()
+                .filter(account -> account instanceof DebitAccount)
+                .toList();
+    }
+
+    public List<BankAccount> findAccountsByOwner(String owner) {
+        return accounts.findAll().stream()
+                .filter(account -> Objects.equals(account.getOwner(), owner))
+                .toList();
     }
 
     public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
