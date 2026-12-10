@@ -1,5 +1,6 @@
 package com.example.bank;
 
+import java.util.Comparator;
 import java.util.List;
 
 public final class AccountUtils {
@@ -8,11 +9,9 @@ public final class AccountUtils {
     }
 
     public static double totalBalance(List<? extends BankAccount> accounts) {
-        double total = 0;
-        for (BankAccount account : accounts) {
-            total += account.getBalance();
-        }
-        return total;
+        return accounts.stream()
+                .mapToDouble(BankAccount::getBalance)
+                .sum();
         // accounts.add(new DebitAccount(...)) здесь запрещён компилятором:
         // фактический список может быть List<SavingsAccount>, и DebitAccount
         // в него не поместится. Producer Extends: список только производит значения.
@@ -34,16 +33,9 @@ public final class AccountUtils {
     }
 
     public static <T extends BankAccount> T richest(List<T> accounts) {
-        if (accounts.isEmpty()) {
-            throw new IllegalArgumentException("Accounts must not be empty");
-        }
-        T richest = accounts.get(0);
-        for (T account : accounts) {
-            // При равных балансах остаётся первый найденный счёт
-            if (account.getBalance() > richest.getBalance()) {
-                richest = account;
-            }
-        }
-        return richest;
+        return accounts.stream()
+                .max(Comparator.comparingDouble(BankAccount::getBalance))
+                .orElseThrow(() -> new IllegalArgumentException("Accounts must not be empty"));
+        // При равных балансах max() оставляет первый найденный счёт
     }
 }

@@ -1,5 +1,6 @@
 package com.example.bank;
 
+import java.util.Arrays;
 import java.util.Objects;
 
 public final class ArrayUtils {
@@ -22,11 +23,7 @@ public final class ArrayUtils {
     }
 
     public static <T> boolean contains(T[] values, T target) {
-        for (T value : values) {
-            if (Objects.equals(value, target)) {
-                return true;
-            }
-        }
-        return false;
+        return Arrays.stream(values)
+                .anyMatch(value -> Objects.equals(value, target));
     }
 }
