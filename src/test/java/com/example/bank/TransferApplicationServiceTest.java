@@ -5,7 +5,9 @@ import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -86,6 +88,58 @@ class TransferApplicationServiceTest {
                 transfers.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 500));
         assertEquals(100.0, from.getBalance());
         assertEquals(500.0, to.getBalance());
+    }
+
+    @Test
+    void transferWorksWithAnyRepositoryImplementation() {
+        Map<AccountNumber, BankAccount> storage = new HashMap<>();
+        Repository<AccountNumber, BankAccount> customRepository = new Repository<>() {
+            @Override
+            public void save(BankAccount value) {
+                storage.put(value.getId(), value);
+            }
+
+            @Override
+            public BankAccount findById(AccountNumber id) {
+                return storage.get(id);
+            }
+
+            @Override
+            public boolean existsById(AccountNumber id) {
+                return storage.containsKey(id);
+            }
+
+            @Override
+            public boolean deleteById(AccountNumber id) {
+                return storage.remove(id) != null;
+            }
+
+            @Override
+            public List<BankAccount> findAll() {
+                return List.copyOf(storage.values());
+            }
+
+            @Override
+            public int size() {
+                return storage.size();
+            }
+        };
+        TransferService transferService = new TransferService(
+                new NoCommission(),
+                new FakeNotificationService(),
+                blockedAccounts,
+                new TransactionJournal()
+        );
+        TransferApplicationService service = new TransferApplicationService(customRepository, transferService);
+        BankAccount from = new DebitAccount(new AccountNumber("1111111111"), "Биликто", 1000);
+        BankAccount to = new DebitAccount(new AccountNumber("2222222222"), "Иван", 500);
+        customRepository.save(from);
+        customRepository.save(to);
+
+        service.transfer(new AccountNumber("1111111111"), new AccountNumber("2222222222"), 300);
+
+        assertEquals(700.0, from.getBalance());
+        assertEquals(800.0, to.getBalance());
     }
 
     @Test
