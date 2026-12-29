@@ -8,6 +8,7 @@ import com.example.bank.TransferApplicationService;
 import com.example.bank.BlockedAccountRegistry;
 import com.example.bank.CommissionPolicy;
 import com.example.bank.ConsoleNotificationAdapter;
+import com.example.bank.LoggingNotificationDecorator;
 import com.example.bank.NoCommission;
 import com.example.bank.NotificationService;
 import com.example.bank.Repository;
@@ -26,7 +27,7 @@ public class BankConfig {
 
     @Bean
     public NotificationService notificationService() {
-        return new ConsoleNotificationAdapter();
+        return new LoggingNotificationDecorator(new ConsoleNotificationAdapter());
     }
 
     @Bean
