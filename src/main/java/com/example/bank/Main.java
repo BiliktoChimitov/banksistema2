@@ -32,7 +32,7 @@ public class Main {
         TransactionJournal journal = new TransactionJournal();
         TransferService noCommService = new TransferService(
                 new NoCommission(),
-                new ConsoleNotificationService(),
+                new ConsoleNotificationAdapter(),
                 blockedAccounts,
                 journal
         );
@@ -48,7 +48,7 @@ public class Main {
         System.out.println("\n--- ТЕСТ 2: С комиссией 1% (с уведомлением) ---");
         TransferService percentService = new TransferService(
                 new PercentCommission(1),
-                new ConsoleNotificationService(),
+                new ConsoleNotificationAdapter(),
                 blockedAccounts,
                 journal
         );
