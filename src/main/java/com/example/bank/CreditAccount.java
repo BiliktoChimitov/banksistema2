@@ -15,6 +15,10 @@ public class CreditAccount extends BankAccount {
         this.creditLimit = creditLimit;
     }
 
+    public double getCreditLimit() {
+        return creditLimit;
+    }
+
     @Override
     protected double getAvailableAmount() {
         return getBalance() + creditLimit;

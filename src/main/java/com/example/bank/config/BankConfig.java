@@ -6,7 +6,6 @@ import com.example.bank.BankService;
 import com.example.bank.BlockedAccountRegistry;
 import com.example.bank.CommissionPolicy;
 import com.example.bank.ConsoleNotificationService;
-import com.example.bank.InMemoryRepository;
 import com.example.bank.NoCommission;
 import com.example.bank.NotificationService;
 import com.example.bank.Repository;
@@ -17,11 +16,6 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class BankConfig {
-
-    @Bean
-    public Repository<AccountNumber, BankAccount> accountRepository() {
-        return new InMemoryRepository<>();
-    }
 
     @Bean
     public CommissionPolicy commissionPolicy() {
