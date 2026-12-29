@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.Identifiable;
+
 import java.util.List;
 
 public interface Repository<ID, T extends Identifiable<ID>> {

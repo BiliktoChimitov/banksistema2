@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.CommissionPolicy;
+
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

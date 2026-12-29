@@ -1,5 +1,9 @@
 package com.example.bank;
 
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.InsufficientFundsException;
+import com.example.bank.domain.SavingsAccount;
+
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 

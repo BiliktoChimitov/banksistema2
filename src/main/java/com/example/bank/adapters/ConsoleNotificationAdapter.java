@@ -1,4 +1,6 @@
-package com.example.bank;
+package com.example.bank.adapters;
+
+import com.example.bank.ports.NotificationService;
 
 public class ConsoleNotificationAdapter implements NotificationService {
     @Override

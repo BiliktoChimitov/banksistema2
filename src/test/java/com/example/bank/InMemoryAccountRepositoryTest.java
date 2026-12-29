@@ -1,5 +1,11 @@
 package com.example.bank;
 
+import com.example.bank.adapters.InMemoryAccountRepository;
+import com.example.bank.ports.AccountRepository;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.DebitAccount;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

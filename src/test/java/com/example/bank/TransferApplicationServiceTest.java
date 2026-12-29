@@ -1,5 +1,12 @@
 package com.example.bank;
 
+import com.example.bank.adapters.InMemoryAccountRepository;
+import com.example.bank.application.TransferApplicationService;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.InsufficientFundsException;
+import com.example.bank.ports.AccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -8,18 +15,19 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class TransferApplicationServiceTest {
 
-    private InMemoryRepository<AccountNumber, BankAccount> repository;
+    private InMemoryAccountRepository repository;
     private BlockedAccountRegistry blockedAccounts;
     private TransferApplicationService transfers;
 
     @BeforeEach
     void setUp() {
-        repository = new InMemoryRepository<>();
+        repository = new InMemoryAccountRepository();
         blockedAccounts = new BlockedAccountRegistry();
         TransferService transferService = new TransferService(
                 new NoCommission(),
@@ -93,20 +101,15 @@ class TransferApplicationServiceTest {
     @Test
     void transferWorksWithAnyRepositoryImplementation() {
         Map<AccountNumber, BankAccount> storage = new HashMap<>();
-        Repository<AccountNumber, BankAccount> customRepository = new Repository<>() {
+        AccountRepository customRepository = new AccountRepository() {
+            @Override
+            public Optional<BankAccount> findById(AccountNumber id) {
+                return Optional.ofNullable(storage.get(id));
+            }
+
             @Override
             public void save(BankAccount value) {
                 storage.put(value.getId(), value);
-            }
-
-            @Override
-            public BankAccount findById(AccountNumber id) {
-                return storage.get(id);
-            }
-
-            @Override
-            public boolean existsById(AccountNumber id) {
-                return storage.containsKey(id);
             }
 
             @Override
@@ -117,11 +120,6 @@ class TransferApplicationServiceTest {
             @Override
             public List<BankAccount> findAll() {
                 return List.copyOf(storage.values());
-            }
-
-            @Override
-            public int size() {
-                return storage.size();
             }
         };
         TransferService transferService = new TransferService(

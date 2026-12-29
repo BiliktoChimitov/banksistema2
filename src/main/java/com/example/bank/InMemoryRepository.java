@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.Identifiable;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

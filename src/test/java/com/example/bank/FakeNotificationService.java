@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.ports.NotificationService;
+
 public class FakeNotificationService implements NotificationService {
     private String lastMessage;
     private int notificationCount;

@@ -1,5 +1,10 @@
 package com.example.bank;
 
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.Transaction;
+import com.example.bank.domain.TransactionStatus;
+import com.example.bank.domain.TransactionType;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

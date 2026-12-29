@@ -1,4 +1,13 @@
-package com.example.bank;
+package com.example.bank.application;
+
+import com.example.bank.ports.AccountRepository;
+
+import com.example.bank.BlockedAccountRegistry;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.Repository;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -9,10 +18,10 @@ import java.util.OptionalDouble;
 
 public class BankReportService {
 
-    private final Repository<AccountNumber, BankAccount> accounts;
+    private final AccountRepository accounts;
     private final BlockedAccountRegistry blockedAccounts;
 
-    public BankReportService(Repository<AccountNumber, BankAccount> accounts,
+    public BankReportService(AccountRepository accounts,
                              BlockedAccountRegistry blockedAccounts) {
         this.accounts = accounts;
         this.blockedAccounts = blockedAccounts;

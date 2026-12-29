@@ -1,4 +1,6 @@
-package com.example.bank;
+package com.example.bank.application;
+
+import com.example.bank.domain.AccountNumber;
 
 public record AccountSummary(
         AccountNumber number,

@@ -1,5 +1,11 @@
 package com.example.bank;
 
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.SavingsAccount;
+
 public class DefaultAccountFactory implements AccountFactory {
 
     @Override

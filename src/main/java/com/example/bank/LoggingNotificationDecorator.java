@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.ports.NotificationService;
+
 public class LoggingNotificationDecorator implements NotificationService {
 
     private final NotificationService delegate;

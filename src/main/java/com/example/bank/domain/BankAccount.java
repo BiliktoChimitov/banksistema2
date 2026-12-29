@@ -1,4 +1,4 @@
-package com.example.bank;
+package com.example.bank.domain;
 
 import java.util.Objects;
 

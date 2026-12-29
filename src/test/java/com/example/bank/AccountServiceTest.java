@@ -1,5 +1,11 @@
 package com.example.bank;
 
+import com.example.bank.application.AccountService;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.DebitAccount;
+
+import com.example.bank.adapters.InMemoryAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -7,12 +13,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AccountServiceTest {
 
-    private InMemoryRepository<AccountNumber, BankAccount> repository;
+    private InMemoryAccountRepository repository;
     private AccountService accounts;
 
     @BeforeEach
     void setUp() {
-        repository = new InMemoryRepository<>();
+        repository = new InMemoryAccountRepository();
         accounts = new AccountService(repository);
     }
 
@@ -24,7 +30,7 @@ class AccountServiceTest {
         accounts.open(account);
 
         assertSame(account, accounts.find(number).orElseThrow());
-        assertEquals(1, repository.size());
+        assertEquals(1, repository.findAll().size());
     }
 
     @Test
@@ -36,7 +42,7 @@ class AccountServiceTest {
         accounts.open(oldAccount);
         accounts.open(newAccount);
 
-        assertEquals(1, repository.size());
+        assertEquals(1, repository.findAll().size());
         assertSame(newAccount, accounts.find(number).orElseThrow());
     }
 
@@ -46,7 +52,7 @@ class AccountServiceTest {
         accounts.open(new DebitAccount(number, "Иван", 1000));
 
         assertTrue(accounts.close(number));
-        assertFalse(repository.existsById(number));
+        assertTrue(repository.findById(number).isEmpty());
         assertTrue(accounts.find(number).isEmpty());
     }
 

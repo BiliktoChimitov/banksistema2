@@ -1,5 +1,13 @@
 package com.example.bank;
 
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CommissionPolicy;
+import com.example.bank.domain.InsufficientFundsException;
+import com.example.bank.domain.Transaction;
+import com.example.bank.domain.TransactionStatus;
+import com.example.bank.domain.TransactionType;
+import com.example.bank.ports.NotificationService;
+
 public class TransferService {
 
     private static final double TRANSFER_LIMIT = 50_000;

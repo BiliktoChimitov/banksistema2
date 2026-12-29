@@ -1,5 +1,14 @@
 package com.example.bank;
 
+import com.example.bank.application.AccountSummary;
+import com.example.bank.application.BankReportService;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.SavingsAccount;
+
+import com.example.bank.adapters.InMemoryAccountRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -11,13 +20,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class BankReportServiceTest {
 
-    private InMemoryRepository<AccountNumber, BankAccount> repository;
+    private InMemoryAccountRepository repository;
     private BlockedAccountRegistry blockedAccounts;
     private BankReportService report;
 
     @BeforeEach
     void setUp() {
-        repository = new InMemoryRepository<>();
+        repository = new InMemoryAccountRepository();
         blockedAccounts = new BlockedAccountRegistry();
         report = new BankReportService(repository, blockedAccounts);
     }
@@ -87,7 +96,7 @@ class BankReportServiceTest {
         report.sortedAccounts(Comparator.comparingDouble(BankAccount::getBalance));
 
         assertEquals(before, repository.findAll());
-        assertEquals(3, repository.size());
+        assertEquals(3, repository.findAll().size());
     }
 
     @Test
@@ -125,7 +134,7 @@ class BankReportServiceTest {
         report.findRichAccounts(0);
 
         assertEquals(before, repository.findAll());
-        assertEquals(1, repository.size());
+        assertEquals(1, repository.findAll().size());
     }
 
     @Test

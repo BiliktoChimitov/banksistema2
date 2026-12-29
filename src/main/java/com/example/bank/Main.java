@@ -1,5 +1,15 @@
 package com.example.bank;
 
+import com.example.bank.adapters.ConsoleNotificationAdapter;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.InsufficientFundsException;
+import com.example.bank.domain.SavingsAccount;
+import com.example.bank.domain.Transaction;
+import com.example.bank.domain.TransactionStatus;
+import com.example.bank.domain.TransactionType;
+
 public class Main {
     public static void main(String[] args) {
         Bank bank = new Bank();

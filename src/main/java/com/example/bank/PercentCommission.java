@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.CommissionPolicy;
+
 public class PercentCommission implements CommissionPolicy {
     private final double percent;
 

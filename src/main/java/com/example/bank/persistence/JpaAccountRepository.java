@@ -1,16 +1,17 @@
 package com.example.bank.persistence;
 
-import com.example.bank.AccountNumber;
-import com.example.bank.BankAccount;
-import com.example.bank.CreditAccount;
-import com.example.bank.DebitAccount;
-import com.example.bank.Repository;
-import com.example.bank.SavingsAccount;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.SavingsAccount;
+import com.example.bank.ports.AccountRepository;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Component;
 
 @Component
-public class JpaAccountRepository implements Repository<AccountNumber, BankAccount> {
+public class JpaAccountRepository implements AccountRepository {
 
     private final AccountJpaRepository jpa;
 
@@ -23,21 +24,16 @@ public class JpaAccountRepository implements Repository<AccountNumber, BankAccou
     }
 
     @Override
+    public Optional<BankAccount> findById(AccountNumber id) {
+        return jpa.findById(id.value()).map(this::toDomain);
+    }
+
+    @Override
     public void save(BankAccount value) {
         if (value == null) {
             throw new IllegalArgumentException("Value must not be null");
         }
         jpa.save(toEntity(value));
-    }
-
-    @Override
-    public BankAccount findById(AccountNumber id) {
-        return jpa.findById(id.value()).map(this::toDomain).orElse(null);
-    }
-
-    @Override
-    public boolean existsById(AccountNumber id) {
-        return jpa.existsById(id.value());
     }
 
     @Override
@@ -52,11 +48,6 @@ public class JpaAccountRepository implements Repository<AccountNumber, BankAccou
     @Override
     public List<BankAccount> findAll() {
         return jpa.findAll().stream().map(this::toDomain).toList();
-    }
-
-    @Override
-    public int size() {
-        return (int) jpa.count();
     }
 
     private AccountEntity toEntity(BankAccount account) {

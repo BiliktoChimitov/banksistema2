@@ -1,8 +1,10 @@
 package com.example.bank.api;
 
+import com.example.bank.TransferService;
+
 import com.example.bank.AccountNotFoundException;
-import com.example.bank.AccountNumber;
-import com.example.bank.InsufficientFundsException;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.domain.InsufficientFundsException;
 import com.example.bank.TransferLimitExceededException;
 import com.example.bank.persistence.PersistentTransferService;
 import jakarta.validation.Valid;

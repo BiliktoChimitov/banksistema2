@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.Transaction;
+
 import java.util.ArrayList;
 import java.util.List;
 

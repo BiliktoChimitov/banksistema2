@@ -1,9 +1,9 @@
 package com.example.bank.api;
 
-import com.example.bank.BankAccount;
-import com.example.bank.CreditAccount;
-import com.example.bank.DebitAccount;
-import com.example.bank.SavingsAccount;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.SavingsAccount;
 
 public record AccountResponse(
         String number,

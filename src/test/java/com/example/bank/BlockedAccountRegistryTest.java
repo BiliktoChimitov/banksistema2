@@ -1,5 +1,7 @@
 package com.example.bank;
 
+import com.example.bank.domain.AccountNumber;
+
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;

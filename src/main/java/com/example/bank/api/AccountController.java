@@ -1,12 +1,12 @@
 package com.example.bank.api;
 
-import com.example.bank.AccountNumber;
-import com.example.bank.AccountService;
-import com.example.bank.BankAccount;
-import com.example.bank.BankReportService;
-import com.example.bank.CreditAccount;
-import com.example.bank.DebitAccount;
-import com.example.bank.SavingsAccount;
+import com.example.bank.domain.AccountNumber;
+import com.example.bank.application.AccountService;
+import com.example.bank.domain.BankAccount;
+import com.example.bank.application.BankReportService;
+import com.example.bank.domain.CreditAccount;
+import com.example.bank.domain.DebitAccount;
+import com.example.bank.domain.SavingsAccount;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
