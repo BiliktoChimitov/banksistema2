@@ -1,8 +1,9 @@
 package com.example.bank.api;
 
 import com.example.bank.AccountNumber;
+import com.example.bank.AccountService;
 import com.example.bank.BankAccount;
-import com.example.bank.BankService;
+import com.example.bank.BankReportService;
 import com.example.bank.CreditAccount;
 import com.example.bank.DebitAccount;
 import com.example.bank.SavingsAccount;
@@ -25,36 +26,36 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/accounts")
 public class AccountController {
 
-    private final BankService bankService;
+    private final AccountService accountService;
+    private final BankReportService reportService;
 
-    public AccountController(BankService bankService) {
-        this.bankService = bankService;
+    public AccountController(AccountService accountService, BankReportService reportService) {
+        this.accountService = accountService;
+        this.reportService = reportService;
     }
 
     @GetMapping
     public List<AccountResponse> list() {
-        return bankService.sortedByNumber().stream()
+        return reportService.sortedByNumber().stream()
                 .map(AccountResponse::fromDomain)
                 .toList();
     }
 
     @GetMapping("/{id}")
     public AccountResponse get(@PathVariable String id) {
-        BankAccount account = bankService.findAccount(new AccountNumber(id));
-        if (account == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found: " + id);
-        }
+        BankAccount account = accountService.find(new AccountNumber(id))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found: " + id));
         return AccountResponse.fromDomain(account);
     }
 
     @PostMapping
     public ResponseEntity<AccountResponse> create(@Valid @RequestBody CreateAccountRequest request) {
         AccountNumber number = new AccountNumber(request.number());
-        if (bankService.findAccount(number) != null) {
+        if (accountService.find(number).isPresent()) {
             throw new IllegalArgumentException("Account already exists: " + request.number());
         }
         BankAccount account = toDomain(request, number);
-        bankService.openAccount(account);
+        accountService.open(account);
         return ResponseEntity
                 .created(URI.create("/api/accounts/" + number.value()))
                 .body(AccountResponse.fromDomain(account));

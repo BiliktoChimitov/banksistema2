@@ -7,30 +7,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.OptionalDouble;
 
-public class BankService {
+public class BankReportService {
 
     private final Repository<AccountNumber, BankAccount> accounts;
-    private final TransferService transferService;
     private final BlockedAccountRegistry blockedAccounts;
 
-    public BankService(Repository<AccountNumber, BankAccount> accounts,
-                       TransferService transferService,
-                       BlockedAccountRegistry blockedAccounts) {
+    public BankReportService(Repository<AccountNumber, BankAccount> accounts,
+                             BlockedAccountRegistry blockedAccounts) {
         this.accounts = accounts;
-        this.transferService = transferService;
         this.blockedAccounts = blockedAccounts;
-    }
-
-    public void openAccount(BankAccount account) {
-        accounts.save(account);
-    }
-
-    public BankAccount findAccount(AccountNumber number) {
-        return accounts.findById(number);
-    }
-
-    public boolean closeAccount(AccountNumber number) {
-        return accounts.deleteById(number);
     }
 
     public List<BankAccount> sortedAccounts(Comparator<? super BankAccount> comparator) {
@@ -132,19 +117,5 @@ public class BankService {
     public Optional<BankAccount> richestAccount() {
         return accounts.findAll().stream()
                 .max(Comparator.comparingDouble(BankAccount::getBalance));
-    }
-
-    public void transfer(AccountNumber fromNumber, AccountNumber toNumber, double amount) {
-        BankAccount from = accounts.findById(fromNumber);
-        BankAccount to = accounts.findById(toNumber);
-
-        if (from == null) {
-            throw new IllegalArgumentException("Account not found: " + fromNumber);
-        }
-        if (to == null) {
-            throw new IllegalArgumentException("Account not found: " + toNumber);
-        }
-
-        transferService.transfer(from, to, amount);
     }
 }

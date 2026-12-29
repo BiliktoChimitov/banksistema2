@@ -2,7 +2,9 @@ package com.example.bank.config;
 
 import com.example.bank.AccountNumber;
 import com.example.bank.BankAccount;
-import com.example.bank.BankService;
+import com.example.bank.AccountService;
+import com.example.bank.BankReportService;
+import com.example.bank.TransferApplicationService;
 import com.example.bank.BlockedAccountRegistry;
 import com.example.bank.CommissionPolicy;
 import com.example.bank.ConsoleNotificationService;
@@ -47,9 +49,20 @@ public class BankConfig {
     }
 
     @Bean
-    public BankService bankService(Repository<AccountNumber, BankAccount> accountRepository,
-                                   TransferService transferService,
-                                   BlockedAccountRegistry blockedAccountRegistry) {
-        return new BankService(accountRepository, transferService, blockedAccountRegistry);
+    public AccountService accountService(Repository<AccountNumber, BankAccount> accountRepository) {
+        return new AccountService(accountRepository);
+    }
+
+    @Bean
+    public TransferApplicationService transferApplicationService(
+            Repository<AccountNumber, BankAccount> accountRepository,
+            TransferService transferService) {
+        return new TransferApplicationService(accountRepository, transferService);
+    }
+
+    @Bean
+    public BankReportService bankReportService(Repository<AccountNumber, BankAccount> accountRepository,
+                                               BlockedAccountRegistry blockedAccountRegistry) {
+        return new BankReportService(accountRepository, blockedAccountRegistry);
     }
 }
