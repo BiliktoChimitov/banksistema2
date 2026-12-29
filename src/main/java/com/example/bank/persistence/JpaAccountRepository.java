@@ -18,6 +18,10 @@ public class JpaAccountRepository implements Repository<AccountNumber, BankAccou
         this.jpa = jpa;
     }
 
+    public BankAccount findForUpdate(AccountNumber id) {
+        return jpa.findForUpdate(id.value()).map(this::toDomain).orElse(null);
+    }
+
     @Override
     public void save(BankAccount value) {
         if (value == null) {

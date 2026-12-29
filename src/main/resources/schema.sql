@@ -5,3 +5,12 @@ CREATE TABLE IF NOT EXISTS accounts (
     balance        DOUBLE PRECISION NOT NULL,
     account_limit  DOUBLE PRECISION NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS transfers (
+    id          BIGSERIAL PRIMARY KEY,
+    from_number VARCHAR(10) NOT NULL,
+    to_number   VARCHAR(10) NOT NULL,
+    amount      DOUBLE PRECISION NOT NULL,
+    status      VARCHAR(20) NOT NULL,
+    created_at  TIMESTAMP NOT NULL
+);
